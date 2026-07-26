@@ -68,54 +68,56 @@ export const ShiftModal: React.FC<ShiftModalProps> = ({
           </button>
         </div>
 
-        {currentShift && (
-          <div className="current-shift-status">
-            <span>Turno attuale: </span>
-            <strong className={`shift-status-pill shift-status-${currentShift.type}`}>
-              {currentShift.type === 'M' ? 'Mattina (06-14)' :
-               currentShift.type === 'P' ? 'Pomeriggio (14-22)' :
-               currentShift.type === 'N' ? 'Notte (22-06)' : 'Riposo'}
-              {' • '}{currentShift.hours}h
-            </strong>
+        <div className="shift-modal-scroll-body">
+          {currentShift && (
+            <div className="current-shift-status">
+              <span>Turno attuale: </span>
+              <strong className={`shift-status-pill shift-status-${currentShift.type}`}>
+                {currentShift.type === 'M' ? 'Mattina (06-14)' :
+                 currentShift.type === 'P' ? 'Pomeriggio (14-22)' :
+                 currentShift.type === 'N' ? 'Notte (22-06)' : 'Riposo'}
+                {' • '}{currentShift.hours}h
+              </strong>
+            </div>
+          )}
+
+          <div className="hours-input-container">
+            <label htmlFor="shift-hours">Ore Lavorate:</label>
+            <input
+              type="number"
+              id="shift-hours"
+              value={hours}
+              onChange={(e) => setHours(parseFloat(e.target.value) || 0)}
+              min={0.5}
+              max={24}
+              step={0.5}
+            />
           </div>
-        )}
 
-        <div className="hours-input-container">
-          <label htmlFor="shift-hours">Ore Lavorate:</label>
-          <input
-            type="number"
-            id="shift-hours"
-            value={hours}
-            onChange={(e) => setHours(parseFloat(e.target.value) || 0)}
-            min={0.5}
-            max={24}
-            step={0.5}
-          />
-        </div>
+          <div className="shift-buttons">
+            <button className="shift-btn btn-mattina" onClick={() => handleSelectShift('M')}>
+              <Sun size={18} />
+              <span>Mattina (06:00 - 14:00)</span>
+            </button>
+            <button className="shift-btn btn-pomeriggio" onClick={() => handleSelectShift('P')}>
+              <Sunset size={18} />
+              <span>Pomeriggio (14:00 - 22:00)</span>
+            </button>
+            <button className="shift-btn btn-notte" onClick={() => handleSelectShift('N')}>
+              <Moon size={18} />
+              <span>Notte (22:00 - 06:00)</span>
+            </button>
+            <button className="shift-btn btn-riposo" onClick={() => handleSelectShift('R')}>
+              <Trash2 size={18} />
+              <span>Riposo / Rimuovi Turno</span>
+            </button>
+          </div>
 
-        <div className="shift-buttons">
-          <button className="shift-btn btn-mattina" onClick={() => handleSelectShift('M')}>
-            <Sun size={18} />
-            <span>Mattina (06:00 - 14:00)</span>
-          </button>
-          <button className="shift-btn btn-pomeriggio" onClick={() => handleSelectShift('P')}>
-            <Sunset size={18} />
-            <span>Pomeriggio (14:00 - 22:00)</span>
-          </button>
-          <button className="shift-btn btn-notte" onClick={() => handleSelectShift('N')}>
-            <Moon size={18} />
-            <span>Notte (22:00 - 06:00)</span>
-          </button>
-          <button className="shift-btn btn-riposo" onClick={() => handleSelectShift('R')}>
-            <Trash2 size={18} />
-            <span>Riposo / Rimuovi Turno</span>
+          <button className="btn-fast-fill-month" onClick={handleFastFill}>
+            <Zap size={16} />
+            <span>Applica a tutti i feriali del mese</span>
           </button>
         </div>
-
-        <button className="btn-fast-fill-month" onClick={handleFastFill}>
-          <Zap size={16} />
-          <span>Applica a tutti i feriali del mese</span>
-        </button>
 
         <button className="btn-close" onClick={onClose}>
           Annulla

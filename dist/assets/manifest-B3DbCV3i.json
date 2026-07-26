@@ -1,14 +1,14 @@
 {
   "name": "Calcolatore Stipendio Stagionale",
   "short_name": "Stipendio",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#F5F5F2",
-  "theme_color": "#7587E1",
+  "background_color": "#090d16",
+  "theme_color": "#6366f1",
   "description": "App per calcolare lo stipendio stagionale e gestire i turni.",
   "icons": [
     {
-      "src": "icon.png?v=2",
+      "src": "icon.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

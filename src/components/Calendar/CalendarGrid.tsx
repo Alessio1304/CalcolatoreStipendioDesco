@@ -66,68 +66,64 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   return (
     <div className="calendar-main">
       <div className="calendar-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button id="prev-month" onClick={handlePrevMonth} title="Mese precedente">
+        {/* Navigation Bar */}
+        <div className="calendar-header-top">
+          <button id="prev-month" onClick={handlePrevMonth} title="Mese precedente" className="nav-arrow-btn">
             <ChevronLeft size={20} />
           </button>
-          
-          <button
-            onClick={undo}
-            disabled={!canUndo}
-            style={{ opacity: canUndo ? 1 : 0.3, pointerEvents: canUndo ? 'auto' : 'none' }}
-            title="Annulla ultima modifica"
-          >
-            <Undo size={16} />
-          </button>
-          <button
-            onClick={redo}
-            disabled={!canRedo}
-            style={{ opacity: canRedo ? 1 : 0.3, pointerEvents: canRedo ? 'auto' : 'none' }}
-            title="Ripristina modifica"
-          >
-            <Redo size={16} />
-          </button>
-        </div>
 
-        <div className="month-info" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <h2
-              id="current-month-display"
-              onClick={onOpenMonthYearModal}
-              title="Cambia Mese/Anno"
-            >
+          <div className="month-title-box" onClick={onOpenMonthYearModal} title="Cambia Mese/Anno">
+            <h2 id="current-month-display">
               {MONTH_NAMES[month]} {year}
-              <ChevronDown size={20} style={{ marginLeft: '4px', opacity: 0.6 }} />
             </h2>
+            <ChevronDown size={18} className="month-chevron" />
+          </div>
+
+          <div className="header-right-actions">
             <button
               id="btn-print-pdf"
               onClick={onGeneratePDF}
               title="Scarica Busta Paga PDF"
-              style={{
-                width: '32px',
-                height: '32px',
-                background: 'var(--color-blue)',
-                color: 'white',
-                border: 'none',
-                padding: '4px',
-                borderRadius: '50%',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
+              className="btn-print-circle"
             >
-              <Printer size={16} />
+              <Printer size={15} />
             </button>
-          </div>
-          <div id="current-month-total" className="month-total">
-            Busta: {formatCurrency(currentMonthNet.nettoReale)} | Spalmato: {formatCurrency(currentMonthNet.nettoSpalmato)}
+
+            <button id="next-month" onClick={handleNextMonth} title="Mese successivo" className="nav-arrow-btn">
+              <ChevronRight size={20} />
+            </button>
           </div>
         </div>
 
-        <button id="next-month" onClick={handleNextMonth} title="Mese successivo">
-          <ChevronRight size={20} />
-        </button>
+        {/* Month Salary Summary & History Sub-bar */}
+        <div className="calendar-header-sub">
+          <div id="current-month-total" className="month-total-pill">
+            <span>Busta: {formatCurrency(currentMonthNet.nettoReale)}</span>
+            <span className="total-sep">•</span>
+            <span>Spalmato: {formatCurrency(currentMonthNet.nettoSpalmato)}</span>
+          </div>
+
+          <div className="undo-redo-inline">
+            <button
+              onClick={undo}
+              disabled={!canUndo}
+              className="btn-undo-redo-mini"
+              style={{ opacity: canUndo ? 1 : 0.3, pointerEvents: canUndo ? 'auto' : 'none' }}
+              title="Annulla ultima modifica"
+            >
+              <Undo size={14} />
+            </button>
+            <button
+              onClick={redo}
+              disabled={!canRedo}
+              className="btn-undo-redo-mini"
+              style={{ opacity: canRedo ? 1 : 0.3, pointerEvents: canRedo ? 'auto' : 'none' }}
+              title="Ripristina modifica"
+            >
+              <Redo size={14} />
+            </button>
+          </div>
+        </div>
       </div>
 
       <div className="calendar-grid-header">

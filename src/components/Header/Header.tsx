@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSalary } from '../../context/SalaryContext';
 import { exportShiftsToCSV } from '../../utils/storage';
-import { Download, Upload, Trash2, Smartphone, Settings, AlertTriangle, X, Sparkles } from 'lucide-react';
+import { Download, Upload, Trash2, Smartphone, Settings, AlertTriangle, X, Bookmark } from 'lucide-react';
 
 interface HeaderProps {
   onOpenSync: () => void;
@@ -67,6 +67,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSync, onOpenSettings }) =>
   } = useSalary();
 
   const [showIosWarning, setShowIosWarning] = useState<boolean>(false);
+  const [showBookmarkModal, setShowBookmarkModal] = useState<boolean>(false);
 
   useEffect(() => {
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
@@ -87,6 +88,20 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSync, onOpenSettings }) =>
       exportShiftsToCSV(shifts);
     } else {
       window.print();
+    }
+  };
+
+  const handleBookmarkClick = () => {
+    if (navigator.share) {
+      navigator.share({
+        title: 'Calcolatore Stipendio Stagionale',
+        text: 'Gestione turni e calcolo netto esatto',
+        url: window.location.href,
+      }).catch(() => {
+        setShowBookmarkModal(true);
+      });
+    } else {
+      setShowBookmarkModal(true);
     }
   };
 
@@ -121,7 +136,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSync, onOpenSettings }) =>
         <div className="ios-banner">
           <AlertTriangle size={18} className="ios-icon" />
           <span>
-            <strong>Attenzione (Safari/iPhone):</strong> Per salvare i dati in sicurezza, clicca su <strong>"Condividi"</strong> e scegli <strong>"Aggiungi alla schermata Home"</strong>.
+            <strong>Attenzione (Safari/iPhone):</strong> Per salvare i dati in sicurezza, clicca su <strong>"Condividi"</strong> e scegli <strong>"Aggiungi ai Segnalibri"</strong> o <strong>"Aggiungi alla schermata Home"</strong>.
           </span>
           <button onClick={handleDismissIosWarning} className="ios-close" title="Chiudi">
             <X size={18} />
@@ -133,7 +148,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSync, onOpenSettings }) =>
         <div className="hero-brand">
           <div className="brand-icon-box tomato-icon-box" title="Pomodoro Icon">
             <TomatoIcon size={34} />
-            <Sparkles size={14} className="brand-sparkle" />
           </div>
           <div className="brand-text">
             <div className="brand-title-row">
@@ -144,6 +158,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSync, onOpenSettings }) =>
         </div>
 
         <div className="hero-actions-bar">
+          <button className="glass-action-btn btn-bookmark" onClick={handleBookmarkClick} title="Aggiungi ai Segnalibri">
+            <Bookmark size={16} />
+            <span>Segnalibro</span>
+          </button>
+
           <button className="glass-action-btn btn-export" onClick={handleExport} title="Esporta CSV / Stampa">
             <Download size={16} />
             <span>Salva</span>
@@ -175,6 +194,55 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSync, onOpenSettings }) =>
           </button>
         </div>
       </header>
+
+      {/* Modal Guida Segnalibro */}
+      <div className={`modal ${showBookmarkModal ? 'active' : ''}`}>
+        <div className="modal-content settings-modal-content">
+          <div className="modal-pop-header">
+            <div className="modal-pop-title">
+              <Bookmark className="modal-calendar-icon" size={24} />
+              <div>
+                <h3>Aggiungi ai Segnalibri</h3>
+                <p className="modal-pop-subtitle">Salva il sito per accedervi in 1 click</p>
+              </div>
+            </div>
+            <button className="modal-pop-close" onClick={() => setShowBookmarkModal(false)}>
+              <X size={20} />
+            </button>
+          </div>
+
+          <div className="settings-modal-body">
+            <div className="settings-section-card">
+              <div className="settings-section-title">📱 Su iPhone / iPad (Safari)</div>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
+                1. Clicca sull'icona <strong>Condividi 📤</strong> in basso al centro.<br />
+                2. Seleziona <strong>"Aggiungi ai Segnalibri 🔖"</strong> oppure <strong>"Aggiungi alla schermata Home 📲"</strong>.
+              </p>
+            </div>
+
+            <div className="settings-section-card">
+              <div className="settings-section-title">🤖 Su Android (Chrome)</div>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
+                1. Clicca sui <strong>3 pallini ⠇</strong> in alto a destra.<br />
+                2. Seleziona l'icona Stella ⭐️ <strong>"Aggiungi ai preferiti"</strong> oppure <strong>"Aggiungi a schermata Home"</strong>.
+              </p>
+            </div>
+
+            <div className="settings-section-card">
+              <div className="settings-section-title">💻 Su Computer (Mac / Windows)</div>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
+                Premi la scorciatoia da tastiera <strong>Cmd + D</strong> (su Mac) oppure <strong>Ctrl + D</strong> (su Windows) per salvare subito la pagina tra i Preferiti del tuo browser.
+              </p>
+            </div>
+          </div>
+
+          <div className="modal-actions-footer">
+            <button className="btn-save-settings" onClick={() => setShowBookmarkModal(false)}>
+              Ho capito
+            </button>
+          </div>
+        </div>
+      </div>
     </>
   );
 };

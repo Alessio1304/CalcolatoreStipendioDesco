@@ -1,5 +1,6 @@
 /* ==========================================================================
    Super Aesthetic & Modern Design System with Automatic Dark/Light Mode
+   Built with React Native Flexbox Layout Principles (Ultra-Reliable Responsive Layout)
    ========================================================================== */
 
 :root {
@@ -100,10 +101,13 @@
   .card { border: none; box-shadow: none; padding: 0; }
 }
 
+/* React Native Flexbox Global Reset Paradigm */
 *, *::before, *::after {
   box-sizing: border-box !important;
   margin: 0;
   padding: 0;
+  min-width: 0;
+  min-height: 0;
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -111,6 +115,9 @@ html, body {
   width: 100%;
   max-width: 100vw;
   overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  touch-action: manipulation;
 }
 
 body {
@@ -121,7 +128,9 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   padding: 1.25rem 1.5rem; 
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -132,13 +141,14 @@ h1, h2, h3 {
   letter-spacing: -0.025em;
 }
 
-/* Master App Container - Initial Load & Permanent Fullscreen Alignment */
+/* Master App Container - React Native Style Flex Engine */
 .app-container {
   max-width: 1400px; 
   width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   gap: 1.25rem; 
   box-sizing: border-box !important;
 }
@@ -153,6 +163,7 @@ h1, h2, h3 {
   position: relative;
   z-index: 1000;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -163,9 +174,9 @@ h1, h2, h3 {
 }
 
 .ios-icon { color: #dc2626; flex-shrink: 0; }
-.ios-close { background: none; border: none; color: #991b1b; cursor: pointer; margin-left: auto; }
+.ios-close { background: none; border: none; color: #991b1b; cursor: pointer; margin-left: auto; flex-shrink: 0; }
 
-/* Aesthetic Hero Header Card - DEFAULT INITIAL LOAD PERFECT ALIGNMENT */
+/* Aesthetic Hero Header Card - Flexbox Container */
 .aesthetic-hero-header {
   background: var(--surface);
   border: 1.5px solid var(--border-color);
@@ -181,6 +192,7 @@ h1, h2, h3 {
   max-width: 100% !important;
   box-sizing: border-box !important;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .hero-brand {
@@ -189,6 +201,7 @@ h1, h2, h3 {
   align-items: center;
   gap: 1.1rem;
   width: auto;
+  flex-shrink: 0;
 }
 
 .brand-icon-box {
@@ -224,6 +237,7 @@ h1, h2, h3 {
 
 .brand-title-row {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 10px;
 }
@@ -254,7 +268,7 @@ h1, h2, h3 {
   margin-top: 2px;
 }
 
-/* Glassmorphic Actions Toolbar - DEFAULT INITIAL LOAD */
+/* Glassmorphic Actions Toolbar - Flexbox Row */
 .hero-actions-bar {
   display: flex;
   flex-direction: row;
@@ -262,6 +276,7 @@ h1, h2, h3 {
   gap: 8px;
   flex-wrap: nowrap;
   width: auto;
+  flex-shrink: 0;
 }
 
 .glass-action-btn {
@@ -274,12 +289,15 @@ h1, h2, h3 {
   border-radius: 14px;
   cursor: pointer;
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   white-space: nowrap;
   width: auto;
+  flex-shrink: 0;
 }
 
 .glass-action-btn:hover {
@@ -288,6 +306,9 @@ h1, h2, h3 {
   border-color: var(--color-blue);
   color: var(--color-blue);
 }
+
+.btn-bookmark { color: var(--color-green); border-color: rgba(16, 185, 129, 0.3); }
+.btn-bookmark:hover { background: var(--color-green); color: white; border-color: var(--color-green) !important; }
 
 .btn-export { color: var(--color-blue); border-color: rgba(99, 102, 241, 0.3); }
 .btn-export:hover { background: var(--color-blue); color: white; border-color: var(--color-blue) !important; }
@@ -323,34 +344,156 @@ h1, h2, h3 {
   width: 100%;
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
 }
 
 .calendar-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem; 
+  flex-direction: column;
   width: 100%;
+  gap: 10px;
+  margin-bottom: 1.25rem;
 }
 
-.calendar-header h2 {
-  font-size: 2rem; 
+.calendar-header-top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+
+.month-title-box {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.2s;
+}
+
+.month-title-box:hover {
+  opacity: 0.8;
+}
+
+.month-title-box h2 {
+  font-size: 1.7rem;
   font-weight: 800;
   color: var(--text);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  transition: color 0.2s;
-}
-.calendar-header h2:hover {
-  color: var(--color-blue);
+  white-space: nowrap;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
-.month-total {
-  font-size: 1.05rem; 
+.month-chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.header-right-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nav-arrow-btn {
+  background: var(--surface);
+  border: 1.5px solid var(--border-color);
+  color: var(--text);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  flex-shrink: 0;
+}
+
+.nav-arrow-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--color-blue);
   color: var(--color-blue);
-  margin-top: 4px;
+  transform: scale(1.08);
+}
+
+.btn-print-circle {
+  width: 34px;
+  height: 34px;
+  background: var(--color-blue);
+  color: white;
+  border: none;
+  padding: 4px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+.btn-print-circle:hover { transform: scale(1.08); }
+
+.calendar-header-sub {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+  background: var(--bg-color);
+  padding: 0.5rem 0.85rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+}
+
+.month-total-pill {
+  font-size: 0.875rem;
   font-weight: 700;
+  color: var(--color-blue);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.total-sep {
+  opacity: 0.4;
+}
+
+.undo-redo-inline {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-undo-redo-mini {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  color: var(--text);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.btn-undo-redo-mini:hover {
+  border-color: var(--color-blue);
+  color: var(--color-blue);
 }
 
 .calendar-header button {
@@ -366,6 +509,7 @@ h1, h2, h3 {
   justify-content: center;
   transition: all 0.2s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
 }
 
 .calendar-header button:hover:not(:disabled) {
@@ -382,7 +526,7 @@ h1, h2, h3 {
 
 .calendar-grid-header {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   text-align: center;
   font-weight: 800;
   color: var(--text-muted);
@@ -395,10 +539,10 @@ h1, h2, h3 {
 
 .festivo-text { color: var(--festivo); }
 
-/* Ultra Spacious Calendar Grid */
+/* Ultra Spacious Calendar Grid with minmax(0, 1fr) */
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 10px; 
   width: 100%;
 }
@@ -417,7 +561,9 @@ h1, h2, h3 {
   padding: 14px 16px;
   min-height: 110px;
   user-select: none;
-  box-sizing: border-box;
+  box-sizing: border-box !important;
+  width: 100%;
+  min-width: 0;
 }
 
 .calendar-day:hover {
@@ -437,6 +583,7 @@ h1, h2, h3 {
 .calendar-day-header {
   width: 100%;
   display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: center;
 }
@@ -495,6 +642,8 @@ h1, h2, h3 {
 /* Summary Dashboard Section BELOW Calendar */
 .summary-dashboard {
   width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .summary-dashboard-header {
@@ -573,6 +722,7 @@ h1, h2, h3 {
   opacity: 0.95;
   font-weight: 700;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   color: #ffffff !important;
@@ -601,6 +751,7 @@ h1, h2, h3 {
 /* Summary Items List */
 .summary-item {
   display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: center;
   padding: 0.6rem 0; 
@@ -641,6 +792,7 @@ h1, h2, h3 {
 
 .summary-total {
   display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: center;
   font-size: 1.1rem; 
@@ -665,6 +817,7 @@ h1, h2, h3 {
   font-size: 0.925rem;
   cursor: pointer;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -693,7 +846,7 @@ h1, h2, h3 {
 .btn-stats-blue:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35); }
 
 /* ==========================================================================
-   Modals & Pop-up Shift Selector - PERFECT THEME SYNCRONIZATION & LEGIBILITY
+   Modals & Pop-up Shift Selector - Flexbox Centering
    ========================================================================== */
 .modal {
   position: fixed;
@@ -705,6 +858,7 @@ h1, h2, h3 {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   opacity: 0;
@@ -718,7 +872,7 @@ h1, h2, h3 {
 .modal-content {
   background: var(--surface);
   border: 1.5px solid var(--border-color);
-  padding: 2rem 1.75rem;
+  padding: 1.75rem 1.5rem;
   width: 92%;
   max-width: 440px; 
   border-radius: 28px;
@@ -729,12 +883,25 @@ h1, h2, h3 {
   max-height: 90vh;
   overflow-y: auto;
   color: var(--text);
+  display: flex;
+  flex-direction: column;
 }
 
 .modal.active .modal-content { transform: scale(1); }
 
+.shift-modal-scroll-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  max-height: 65vh;
+  padding-right: 2px;
+}
+
 .modal-pop-header {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1.25rem;
@@ -744,6 +911,7 @@ h1, h2, h3 {
 
 .modal-pop-title {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 12px;
 }
@@ -778,6 +946,7 @@ h1, h2, h3 {
   border-radius: 50%;
   padding: 6px;
   transition: color 0.2s, background-color 0.2s;
+  flex-shrink: 0;
 }
 
 .modal-pop-close:hover {
@@ -814,6 +983,7 @@ h1, h2, h3 {
   letter-spacing: 0.06em;
   color: var(--color-blue);
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 8px;
 }
@@ -826,6 +996,7 @@ h1, h2, h3 {
 
 .field-label-row {
   display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: center;
 }
@@ -843,6 +1014,7 @@ h1, h2, h3 {
 
 .input-with-suffix {
   display: flex;
+  flex-direction: row;
   align-items: center;
   background: var(--surface);
   border: 1.5px solid var(--border-color);
@@ -857,7 +1029,7 @@ h1, h2, h3 {
 }
 
 .input-with-suffix input {
-  flex: 1;
+  flex: 1 1 auto;
   padding: 0.65rem 0.9rem;
   border: none;
   outline: none;
@@ -876,6 +1048,7 @@ h1, h2, h3 {
   font-weight: 700;
   border-left: 1px solid var(--border-color);
   user-select: none;
+  flex-shrink: 0;
 }
 
 .modal-actions-footer {
@@ -895,6 +1068,7 @@ h1, h2, h3 {
   font-size: 1rem;
   cursor: pointer;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -914,6 +1088,7 @@ h1, h2, h3 {
   font-size: 0.875rem;
   margin-bottom: 1.25rem;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   border: 1px solid var(--border-color);
@@ -934,6 +1109,7 @@ h1, h2, h3 {
 
 .hours-input-container {
   display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.2rem;
@@ -980,6 +1156,7 @@ h1, h2, h3 {
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 12px;
   outline: none;
@@ -1050,6 +1227,7 @@ h1, h2, h3 {
   font-size: 0.9rem;
   cursor: pointer;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -1095,35 +1273,37 @@ h1, h2, h3 {
 
 @media (max-width: 1024px) {
   .aesthetic-hero-header {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: column !important;
+    align-items: stretch !important;
     gap: 1rem;
     padding: 1.2rem;
   }
   .hero-brand {
-    width: 100%;
+    width: 100% !important;
   }
   .hero-actions-bar {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
     gap: 8px;
-    width: 100%;
-    flex-wrap: wrap;
+    width: 100% !important;
   }
   .glass-action-btn {
+    flex: 1 1 calc(33.33% - 8px);
     justify-content: center;
     padding: 0.6rem 0.4rem;
     font-size: 0.8rem;
-    width: 100%;
   }
 }
 
 @media (max-width: 768px) {
   body {
-    padding: 0.75rem;
+    padding: 0.75rem 0.5rem;
   }
   .app-container {
     gap: 1rem;
+    width: 100% !important;
+    max-width: 100% !important;
   }
   .summary-dashboard-grid {
     grid-template-columns: 1fr;
@@ -1138,30 +1318,33 @@ h1, h2, h3 {
     font-size: 0.9rem;
   }
   .calendar-grid {
-    gap: 6px;
+    gap: 5px;
+    width: 100% !important;
   }
   .calendar-day {
-    min-height: 72px;
-    padding: 6px 8px;
+    min-height: 68px;
+    padding: 5px 6px;
     border-radius: 12px;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
   .day-number {
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
   .festivo-badge {
     display: none;
   }
   .shift-pill {
     font-size: 0.72rem;
-    padding: 3px 5px;
+    padding: 3px 4px;
     border-radius: 8px;
   }
 }
 
 @media (max-width: 600px) {
   .hero-brand {
-    flex-direction: row;
-    align-items: center;
+    flex-direction: row !important;
+    align-items: center !important;
     gap: 0.75rem;
   }
   .brand-title-row h1 {
@@ -1171,11 +1354,13 @@ h1, h2, h3 {
     font-size: 0.8rem;
   }
   .hero-actions-bar {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
     gap: 6px;
   }
   .glass-action-btn {
+    flex: 1 1 calc(33.33% - 6px);
     font-size: 0.78rem;
     padding: 0.5rem 0.3rem;
   }
@@ -1191,13 +1376,33 @@ h1, h2, h3 {
   }
 }
 
+/* Explicit Mobile Portrait Orientation Lockdown */
+@media (orientation: portrait) and (max-width: 768px) {
+  body {
+    padding: 0.6rem 0.4rem !important;
+  }
+  .app-container {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .aesthetic-hero-header,
+  .card,
+  .summary-dashboard {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
 /* Mobile Landscape Support (Smartphones rotated horizontally) */
 @media (orientation: landscape) and (max-height: 550px) {
   body {
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.75rem !important;
   }
   .app-container {
     gap: 0.75rem;
+    width: 100% !important;
+    max-width: 100% !important;
   }
   .aesthetic-hero-header {
     padding: 0.75rem 1rem !important;
@@ -1218,6 +1423,7 @@ h1, h2, h3 {
   }
   .hero-actions-bar {
     display: flex !important;
+    flex-direction: row !important;
     flex-wrap: nowrap !important;
     width: auto !important;
   }
@@ -1225,6 +1431,7 @@ h1, h2, h3 {
     padding: 0.4rem 0.6rem !important;
     font-size: 0.75rem !important;
     width: auto !important;
+    flex: 0 0 auto !important;
   }
   .calendar-day {
     min-height: 50px;
@@ -1241,5 +1448,32 @@ h1, h2, h3 {
   .card {
     padding: 1rem;
     border-radius: 20px;
+  }
+  .modal-content {
+    padding: 1rem 1.25rem !important;
+    max-height: 94vh !important;
+    border-radius: 20px !important;
+  }
+  .modal-pop-header {
+    margin-bottom: 0.6rem !important;
+    padding-bottom: 0.4rem !important;
+  }
+  .hours-input-container {
+    padding: 0.4rem 0.8rem !important;
+    margin-bottom: 0.6rem !important;
+  }
+  .shift-btn {
+    padding: 0.5rem 0.8rem !important;
+    font-size: 0.825rem !important;
+    border-radius: 12px !important;
+  }
+  .btn-fast-fill-month {
+    padding: 0.5rem !important;
+    font-size: 0.8rem !important;
+    margin-top: 0.5rem !important;
+  }
+  .btn-close {
+    padding: 0.4rem !important;
+    margin-top: 0.4rem !important;
   }
 }
