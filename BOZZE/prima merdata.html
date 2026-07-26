@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calcolatore Stipendio Stagionale</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --surface: rgba(30, 41, 59, 0.7);
+      --surface-hover: rgba(51, 65, 85, 0.8);
+      --primary: #3b82f6;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      
+      --mattina: #eab308;
+      --pomeriggio: #f97316;
+      --notte: #8b5cf6;
+      --festivo: #ef4444;
+      
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      max-width: 1000px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Calendar Styles */
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .calendar-header h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .calendar-header button {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--glass-border);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: all 0.2s ease;
+    }
+
+    .calendar-header button:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.05);
+    }
+
+    .calendar-grid-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .festivo-text {
+      color: var(--festivo);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      font-weight: 500;
+    }
+
+    .calendar-day:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .calendar-day.empty {
+      background: transparent;
+      cursor: default;
+    }
+    .calendar-day.empty:hover {
+      transform: none;
+      border-color: transparent;
+    }
+
+    .calendar-day.is-festivo {
+      color: var(--festivo);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .day-number {
+      font-size: 1.1rem;
+      z-index: 2;
+    }
+
+    .shift-indicator {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .shift-M { background-color: rgba(234, 179, 8, 0.2); color: var(--mattina); }
+    .shift-P { background-color: rgba(249, 115, 22, 0.2); color: var(--pomeriggio); }
+    .shift-N { background-color: rgba(139, 92, 246, 0.2); color: var(--notte); }
+
+    /* Summary Styles */
+    .summary-section h2 {
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .summary-item:last-of-type {
+      border-bottom: none;
+    }
+
+    .summary-item span:first-child {
+      color: var(--text-muted);
+    }
+
+    .summary-item span:last-child {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .highlight span:first-child {
+      color: #a78bfa;
+    }
+    .highlight span:last-child {
+      color: #a78bfa;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 1.5rem 0;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .net-estimate {
+      text-align: right;
+      color: #4ade80; /* green */
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 0.8rem;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 100;
+    }
+
+    .modal.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--glass-border);
+      padding: 2rem;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      transform: translateY(20px);
+      transition: transform 0.3s ease;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal.active .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal h3 {
+      margin-bottom: 1.5rem;
+      text-align: center;
+      font-size: 1.3rem;
+    }
+
+    .hours-input-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .hours-input-container label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hours-input-container input {
+      width: 80px;
+      padding: 0.5rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.3);
+      color: white;
+      font-size: 1.1rem;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .shift-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shift-btn {
+      padding: 1rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: white;
+    }
+
+    .shift-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    .btn-mattina { background: var(--mattina); color: #000; }
+    .btn-pomeriggio { background: var(--pomeriggio); }
+    .btn-notte { background: var(--notte); }
+    .btn-riposo { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); }
+
+    .btn-close {
+      margin-top: 1.5rem;
+      width: 100%;
+      padding: 1rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .btn-close:hover { color: white; }
+
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <h1>Calcolatore Stipendio Stagionale</h1>
+      <p>Azienda Alimentare - Calcolo in tempo reale</p>
+    </header>
+    
+    <div class="main-content">
+      <!-- Calendar -->
+      <div class="calendar-section card">
+        <div class="calendar-header">
+          <button id="prev-month">&lt;</button>
+          <h2 id="current-month-display">Luglio 2025</h2>
+          <button id="next-month">&gt;</button>
+        </div>
+        <div class="calendar-grid-header">
+          <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div class="festivo-text">Dom</div>
+        </div>
+        <div class="calendar-grid" id="calendar-days">
+          <!-- JS will inject days -->
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-section card">
+        <h2>Riepilogo Compensi</h2>
+        <div class="summary-item">
+          <span>Ore Totali Lavorate</span>
+          <span id="sum-hours">0 h</span>
+        </div>
+        <div class="summary-item">
+          <span>Paga Base Reale</span>
+          <span id="sum-base">0,00 €</span>
+        </div>
+        <div class="summary-item">
+          <span>Maggiorazione Notturna</span>
+          <span id="sum-night">0,00 €</span>
+        </div>
+        <div class="summary-item">
+          <span>Maggiorazione Festiva</span>
+          <span id="sum-festivo">0,00 €</span>
+        </div>
+        <div class="summary-item" id="ferragosto-row" style="display:none;">
+          <span>Bonus Ferragosto</span>
+          <span id="sum-ferragosto">0,00 €</span>
+        </div>
+        <div class="summary-item highlight">
+          <span>Liquidazione <small>(Ferie, 13a, Premio...)</small></span>
+          <span id="sum-liq">0,00 €</span>
+        </div>
+        <div class="summary-item highlight">
+          <span>TFR <small>(Esentasse / Netto)</small></span>
+          <span id="sum-tfr">0,00 €</span>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <div class="summary-total">
+          <span>Lordo Totale Stimato</span>
+          <span id="sum-total">0,00 €</span>
+        </div>
+        <div class="net-estimate">Netto Esatto: <span id="sum-net">0,00 €</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="shift-modal" class="modal">
+    <div class="modal-content">
+      <h3 id="modal-date-title">Seleziona Turno</h3>
+      
+      <div class="hours-input-container">
+        <label for="shift-hours">Ore lavorate:</label>
+        <input type="number" id="shift-hours" value="8" min="0.5" max="24" step="0.5">
+      </div>
+
+      <div class="shift-buttons">
+        <button class="shift-btn btn-mattina" data-shift="M">Mattina (06-14)</button>
+        <button class="shift-btn btn-pomeriggio" data-shift="P">Pomeriggio (14-22)</button>
+        <button class="shift-btn btn-notte" data-shift="N">Notte (22-06)</button>
+        <button class="shift-btn btn-riposo" data-shift="">Riposo / Rimuovi</button>
+      </div>
+      <button id="close-modal" class="btn-close">Annulla</button>
+    </div>
+  </div>
+
+  <script>
+    // Tariffe esatte ricalcolate sulle buste paga per match perfetto con i 3640€ netti su 250 ore
+    const rates = {
+      base: 10.25538,       // Base reale
+      nightSuppl: 2.18009,  // Maggiorazione Notturna
+      festivoRate: 14.72027,// Paga ore festive (sostituisce il base)
+      liquidazione: 4.0256, // Ferie + Permessi + 13a + 14a + Premio Campagna (Lordo)
+      tfr: 0.64576,         // TFR maturato all'ora (Netto)
+      ferragostoBonus: 65.71,
+      inpsRate: 0.0919      // Trattenute INPS (9.19%) - l'IRPEF si azzera grazie alle detrazioni
+    };
+
+    // State
+    let currentDate = new Date(2025, 6, 1); // Start with July 2025
+    let selectedDateStr = null;
+    let shifts = JSON.parse(localStorage.getItem('stagionale_shifts_v2')) || {};
+    
+    // Migrazione da vecchia versione se esiste
+    const vecchiShifts = localStorage.getItem('stagionale_shifts');
+    if (vecchiShifts && Object.keys(shifts).length === 0) {
+      const vecchi = JSON.parse(vecchiShifts);
+      for (const k in vecchi) {
+        if (typeof vecchi[k] === 'string') {
+          shifts[k] = { type: vecchi[k], hours: 8 };
+        } else {
+          shifts[k] = vecchi[k];
+        }
+      }
+      localStorage.removeItem('stagionale_shifts');
+    }
+
+    // Elements
+    const calendarDays = document.getElementById('calendar-days');
+    const currentMonthDisplay = document.getElementById('current-month-display');
+    const modal = document.getElementById('shift-modal');
+    const modalDateTitle = document.getElementById('modal-date-title');
+    const hoursInput = document.getElementById('shift-hours');
+    
+    function isFestivo(year, month, day) {
+      const date = new Date(year, month, day);
+      if (date.getDay() === 0) return true; // Domenica
+      if (month === 6 && day === 26) return true; // Sant'Anna
+      if (month === 7 && day === 15) return true; // Ferragosto
+      return false;
+    }
+
+    function formatCurrency(num) {
+      return num.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+    }
+
+    function renderCalendar() {
+      calendarDays.innerHTML = '';
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      
+      const monthNames = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+      currentMonthDisplay.textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      
+      let startingDay = firstDay.getDay() || 7; // 1=Mon, 7=Sun
+      
+      // Empty slots before 1st of month
+      for (let i = 1; i < startingDay; i++) {
+        const div = document.createElement('div');
+        div.className = 'calendar-day empty';
+        calendarDays.appendChild(div);
+      }
+
+      // Days of the month
+      for (let day = 1; day <= lastDay.getDate(); day++) {
+        const div = document.createElement('div');
+        div.className = 'calendar-day';
+        
+        if (isFestivo(year, month, day)) {
+          div.classList.add('is-festivo');
+        }
+
+        const dateStr = `${year}-${String(month+1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        
+        const numSpan = document.createElement('span');
+        numSpan.className = 'day-number';
+        numSpan.textContent = day;
+        div.appendChild(numSpan);
+
+        const shiftData = shifts[dateStr];
+        if (shiftData) {
+          const shiftSpan = document.createElement('span');
+          shiftSpan.className = `shift-indicator shift-${shiftData.type}`;
+          shiftSpan.innerHTML = `${shiftData.type === 'M' ? 'MAT' : shiftData.type === 'P' ? 'POM' : 'NOT'} <small>(${shiftData.hours}h)</small>`;
+          div.appendChild(shiftSpan);
+        }
+
+        div.addEventListener('click', () => openModal(dateStr, day, monthNames[month]));
+        calendarDays.appendChild(div);
+      }
+      
+      updateSummary();
+    }
+
+    function updateSummary() {
+      let totalHours = 0;
+      let totalBase = 0;
+      let totalNightSuppl = 0;
+      let totalFestivoSuppl = 0;
+      let totalLiquidazione = 0;
+      let totalTfr = 0;
+      let hasAugust = false;
+
+      for (const [dateStr, shiftData] of Object.entries(shifts)) {
+        if (!shiftData) continue;
+
+        const hours = parseFloat(shiftData.hours) || 0;
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const isFest = isFestivo(y, m - 1, d);
+        
+        if (m === 8 && hours > 0) hasAugust = true; // August
+
+        totalHours += hours;
+        totalBase += hours * rates.base;
+        totalLiquidazione += hours * rates.liquidazione;
+        totalTfr += hours * rates.tfr;
+
+        if (isFest) {
+          totalFestivoSuppl += hours * (rates.festivoRate - rates.base);
+        }
+
+        if (shiftData.type === 'N') {
+          totalNightSuppl += hours * rates.nightSuppl;
+        }
+      }
+
+      let ferragostoBonus = hasAugust ? rates.ferragostoBonus : 0;
+      let totalGross = totalBase + totalNightSuppl + totalFestivoSuppl + totalLiquidazione + ferragostoBonus;
+      
+      // Calcolo esatto del netto: Lordo - INPS(9.19%) + TFR (Netto)
+      let netGrossPart = totalGross * (1 - rates.inpsRate);
+      let totalNet = netGrossPart + totalTfr;
+
+      document.getElementById('sum-hours').textContent = `${totalHours} h`;
+      document.getElementById('sum-base').textContent = formatCurrency(totalBase);
+      document.getElementById('sum-night').textContent = formatCurrency(totalNightSuppl);
+      document.getElementById('sum-festivo').textContent = formatCurrency(totalFestivoSuppl);
+      document.getElementById('sum-liq').textContent = formatCurrency(totalLiquidazione);
+      document.getElementById('sum-tfr').textContent = formatCurrency(totalTfr);
+      
+      const ferrRow = document.getElementById('ferragosto-row');
+      if (ferragostoBonus > 0) {
+        ferRow.style.display = 'flex';
+        document.getElementById('sum-ferragosto').textContent = formatCurrency(ferragostoBonus);
+      } else {
+        ferrRow.style.display = 'none';
+      }
+
+      document.getElementById('sum-total').textContent = formatCurrency(totalGross);
+      document.getElementById('sum-net').textContent = formatCurrency(totalNet);
+      
+      localStorage.setItem('stagionale_shifts_v2', JSON.stringify(shifts));
+    }
+
+    function openModal(dateStr, day, monthName) {
+      selectedDateStr = dateStr;
+      modalDateTitle.textContent = `${day} ${monthName}`;
+      
+      const existing = shifts[dateStr];
+      hoursInput.value = existing ? existing.hours : 8;
+      
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+      selectedDateStr = null;
+    }
+
+    // Event Listeners
+    document.getElementById('prev-month').addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      renderCalendar();
+    });
+
+    document.getElementById('next-month').addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      renderCalendar();
+    });
+
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+
+    document.querySelectorAll('.shift-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const shiftType = e.target.getAttribute('data-shift');
+        const h = parseFloat(hoursInput.value) || 0;
+        
+        if (shiftType && h > 0) {
+          shifts[selectedDateStr] = { type: shiftType, hours: h };
+        } else {
+          delete shifts[selectedDateStr];
+        }
+        closeModal();
+        renderCalendar();
+      });
+    });
+
+    // Init
+    renderCalendar();
+
+  </script>
+</body>
+</html>

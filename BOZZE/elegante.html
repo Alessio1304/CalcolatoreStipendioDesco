@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calcolatore Stipendio Stagionale</title>
+  <style>
+    /* OPTIMIZED ORGANIC THEME WITH VIBRANT PALETTE - SCALED TO 90% */
+    :root {
+      /* User Custom Palette */
+      --bg-color: #F5F5F2; /* Off-white */
+      --color-blue: #7587E1; 
+      --color-teal: #0EB2BB; 
+      --color-green: #9DF727; 
+      --color-pink: #E967A2; 
+
+      --surface: #ffffff;
+      --text: #1f2937; /* Dark gray for readability */
+      --text-muted: #6b7280;
+      
+      --mattina: var(--color-green);      
+      --pomeriggio: var(--color-teal);   
+      --notte: var(--color-blue);        
+      
+      --festivo: var(--color-pink);      
+      --border-color: #e5e7eb; 
+      --primary: var(--color-blue);      
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 0.9rem 1.35rem; 
+      display: flex;
+      justify-content: center;
+      background-image: none;
+      height: 100vh;
+      overflow: hidden; 
+    }
+    
+    @media (max-height: 750px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+    }
+
+    h1, h2, h3 {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-weight: 600;
+    }
+
+    .app-container {
+      max-width: 1200px; 
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem; 
+      height: 100%;
+    }
+
+    header {
+      text-align: center;
+      padding: 0.2rem;
+    }
+
+    header h1 {
+      font-size: 2rem; 
+      letter-spacing: -0.5px;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem; 
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 0.9rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border-color);
+      padding: 0.6rem 1.2rem; 
+      font-size: 0.9rem; 
+      font-weight: 600;
+      border-radius: 50px; 
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border-color: var(--text-muted);
+    }
+
+    .btn-danger { color: var(--color-pink); border-color: rgba(233, 103, 162, 0.3); }
+    .btn-danger:hover { background-color: var(--color-pink); color: white; border-color: var(--color-pink) !important; }
+
+    .btn-success { color: var(--color-blue); border-color: rgba(117, 135, 225, 0.3); }
+    .btn-success:hover { background-color: var(--color-blue); color: white; border-color: var(--color-blue) !important; }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 310px; 
+      gap: 1.35rem; 
+      flex: 1;
+      min-height: 0;
+    }
+
+    @media (max-width: 950px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      padding: 1.35rem; 
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .calendar-wrapper {
+      display: flex;
+      gap: 1.35rem;
+      flex: 1;
+      min-height: 0;
+    }
+
+    @media (max-width: 700px) {
+      .calendar-wrapper {
+        flex-direction: column;
+      }
+    }
+
+    /* Strumenti Inserimento Rapido */
+    .tools-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 9px; 
+      width: 155px; 
+      border-right: 1px solid var(--border-color);
+      padding-right: 1rem;
+    }
+    @media (max-width: 700px) {
+      .tools-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding-right: 0;
+        padding-bottom: 1rem;
+      }
+    }
+
+    .tools-sidebar h3 {
+      font-size: 1rem; 
+      margin-bottom: 0.4rem;
+      color: var(--text);
+    }
+
+    .tool-btn {
+      padding: 0.6rem 0.45rem; 
+      border: 2px solid var(--border-color);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 600;
+      border-radius: 12px; 
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.85rem; 
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-color);
+      border-color: var(--color-blue);
+      color: var(--text);
+    }
+    
+    .tool-btn.active {
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      transform: scale(1.02);
+      border-width: 2px;
+      color: var(--text); 
+    }
+
+    .tool-btn[data-tool="M"].active { background: var(--mattina); border-color: var(--mattina); } 
+    .tool-btn[data-tool="P"].active { background: var(--pomeriggio); border-color: var(--pomeriggio); color: white; }
+    .tool-btn[data-tool="N"].active { background: var(--notte); border-color: var(--notte); color: white; }
+    .tool-btn[data-tool="R"].active { background: var(--color-pink); border-color: var(--color-pink); color: white; }
+    .tool-btn[data-tool="EDIT"].active { background: #e5e7eb; border-color: #d1d5db; }
+
+    .quick-hours {
+      margin-top: 0.7rem;
+      background: var(--bg-color); 
+      padding: 0.7rem;
+      border-radius: 12px;
+    }
+    .quick-hours label {
+      font-size: 0.75rem;
+      color: var(--text);
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .quick-hours input {
+      width: 100%;
+      padding: 0.45rem;
+      border-radius: 8px;
+      border: 2px solid var(--border-color);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: bold;
+      text-align: center;
+      outline: none;
+    }
+    .quick-hours input:focus { border-color: var(--primary); }
+
+    .calendar-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.7rem; 
+    }
+
+    .month-info {
+      text-align: center;
+    }
+
+    .calendar-header h2 {
+      font-size: 1.45rem; 
+      text-transform: capitalize;
+      color: var(--text);
+    }
+
+    .month-total {
+      font-size: 0.9rem; 
+      color: var(--color-blue);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .calendar-header button {
+      background: var(--surface);
+      border: 2px solid var(--border-color);
+      color: var(--text);
+      width: 34px; 
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .calendar-header button:hover {
+      background: var(--bg-color);
+      border-color: var(--color-blue);
+      color: var(--color-blue);
+      transform: scale(1.1);
+    }
+
+    .calendar-grid-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+      font-size: 0.75rem; 
+      text-transform: uppercase;
+    }
+
+    .festivo-text { color: var(--festivo); }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px; 
+      flex: 1;
+    }
+
+    .calendar-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      background: var(--surface);
+      border: 2px solid var(--border-color);
+      border-radius: 12px; 
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      padding-top: 5px; 
+    }
+
+    .calendar-day:hover {
+      background: var(--bg-color);
+      border-color: var(--color-blue);
+    }
+
+    .calendar-day.empty {
+      background: transparent;
+      border: none;
+      cursor: default;
+    }
+    .calendar-day.empty:hover { background: transparent; border-color: transparent; }
+
+    .calendar-day.is-festivo {
+      border-color: rgba(233, 103, 162, 0.4);
+      background: rgba(233, 103, 162, 0.05);
+    }
+    .calendar-day.is-festivo .day-number {
+      color: var(--festivo);
+      font-weight: bold;
+    }
+
+    .day-number {
+      font-size: 1rem; 
+      color: var(--text);
+      z-index: 2;
+      font-weight: 500;
+    }
+
+    .shift-indicator {
+      margin-top: auto;
+      margin-bottom: 3px;
+      font-size: 0.65rem; 
+      font-weight: 600;
+      padding: 2px 5px;
+      border-radius: 6px;
+      z-index: 2;
+      width: 90%;
+      text-align: center;
+    }
+
+    .shift-M { background: var(--mattina); color: var(--text); }
+    .shift-P { background: var(--pomeriggio); color: white; }
+    .shift-N { background: var(--notte); color: white; }
+
+    .summary-section h2 {
+      margin-bottom: 0.9rem;
+      font-size: 1.25rem; 
+      text-align: center;
+      color: var(--text);
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0; 
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.85rem; 
+    }
+
+    .summary-item:last-of-type { border-bottom: none; }
+
+    .summary-item span:first-child { color: var(--text-muted); font-weight: 500;}
+    .summary-item span:last-child {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .highlight {
+      background: rgba(117, 135, 225, 0.1); 
+      padding: 0.45rem 0.5rem;
+      border-radius: 8px;
+      margin: 0.25rem 0;
+      border: 1px solid rgba(117, 135, 225, 0.2);
+    }
+    .highlight span:first-child { color: var(--color-blue); }
+    .highlight span:last-child { color: var(--color-blue); font-weight: 700; }
+
+    .divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 0.7rem 0;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1rem; 
+      color: var(--text);
+      padding: 0.45rem 0;
+      font-weight: bold;
+    }
+
+    .net-estimate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.7rem;
+      padding: 0.9rem; 
+      background-color: var(--color-blue);
+      color: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 15px rgba(117, 135, 225, 0.3);
+    }
+
+    .net-estimate span:first-child {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.9;
+      margin-bottom: 0.25rem;
+    }
+    
+    .net-estimate span:last-child {
+      font-size: 1.6rem; 
+      color: white; 
+      font-weight: bold;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(31, 41, 55, 0.6); 
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+
+    .modal.active { opacity: 1; pointer-events: all; }
+
+    .modal-content {
+      background: var(--surface);
+      border: none;
+      padding: 1.8rem 1.4rem;
+      width: 90%;
+      max-width: 350px; 
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transform: scale(0.95);
+      transition: all 0.2s ease;
+    }
+
+    .modal.active .modal-content { transform: scale(1); }
+
+    .modal h3 {
+      margin-bottom: 1rem;
+      text-align: center;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .hours-input-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      background: var(--bg-color);
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+    }
+
+    .hours-input-container label {
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .hours-input-container input {
+      width: 65px;
+      padding: 0.45rem;
+      border-radius: 8px;
+      border: 2px solid var(--border-color);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      text-align: center;
+      font-weight: bold;
+      outline: none;
+    }
+
+    .shift-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .shift-btn {
+      padding: 0.9rem;
+      border: 2px solid var(--border-color);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 12px;
+      color: var(--text);
+      background: var(--surface);
+      transition: all 0.2s ease;
+    }
+
+    .shift-btn:hover { transform: translateY(-2px); }
+
+    .btn-mattina:hover { border-color: var(--mattina); background: var(--mattina); color: var(--text); }
+    .btn-pomeriggio:hover { border-color: var(--pomeriggio); background: var(--pomeriggio); color: white; }
+    .btn-notte:hover { border-color: var(--notte); background: var(--notte); color: white; }
+    .btn-riposo:hover { border-color: var(--color-pink); background: var(--color-pink); color: white; }
+
+    .btn-close {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 0.7rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+      transition: color 0.2s;
+      font-size: 0.85rem;
+    }
+    .btn-close:hover { color: var(--color-pink); }
+
+    .btn-info-calcolo {
+      width: 100%;
+      padding: 0.5rem;
+      background: rgba(117, 135, 225, 0.1);
+      border: 2px solid rgba(117, 135, 225, 0.3);
+      border-radius: 12px;
+      color: var(--color-blue);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 0.7rem;
+      transition: all 0.2s;
+    }
+    .btn-info-calcolo:hover { background: var(--color-blue); color: white; border-color: var(--color-blue); }
+    
+    .info-list { list-style: none; text-align: left; margin-bottom: 0.9rem; font-size: 0.8rem; color: var(--text); line-height: 1.4; }
+    .info-list li { margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); }
+    .info-list li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .info-list strong { color: var(--color-blue); display: block; font-size: 0.85rem; margin-bottom: 2px;}
+
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <h1>Calcolatore Stipendio</h1>
+      <p>Gestione Turni e Stipendio Stagionale</p>
+    </header>
+    
+    <div class="top-actions">
+      <button class="btn-action btn-success" id="btn-export">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+        Salva Dati
+      </button>
+      <button class="btn-action" id="btn-import" onclick="document.getElementById('file-input').click()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+        Carica Dati
+      </button>
+      <input type="file" id="file-input" style="display:none" accept=".json">
+      <button class="btn-action btn-danger" id="btn-reset">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+        Reset
+      </button>
+    </div>
+
+    <div class="main-content">
+      <div class="card">
+        <div class="calendar-wrapper">
+          <div class="tools-sidebar">
+            <h3>Mod. Rapida</h3>
+            <button class="tool-btn" data-tool="M">Mattina</button>
+            <button class="tool-btn" data-tool="P">Pomeriggio</button>
+            <button class="tool-btn" data-tool="N">Notte</button>
+            <button class="tool-btn" data-tool="R">Rimuovi</button>
+            <button class="tool-btn active" data-tool="EDIT">Apri Menu</button>
+            
+            <div class="quick-hours">
+              <label>Ore base:</label>
+              <input type="number" id="quick-hours-input" value="8" min="0.5" max="24" step="0.5">
+            </div>
+          </div>
+
+          <div class="calendar-main">
+            <div class="calendar-header">
+              <button id="prev-month">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"></path></svg>
+              </button>
+              <div class="month-info">
+                <h2 id="current-month-display">Luglio 2025</h2>
+                <div id="current-month-total" class="month-total">Netto mese: 0,00 €</div>
+              </div>
+              <button id="next-month">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg>
+              </button>
+            </div>
+            <div class="calendar-grid-header">
+              <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div class="festivo-text">Dom</div>
+            </div>
+            <div class="calendar-grid" id="calendar-days">
+              <!-- JS will inject days -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-section card">
+        <button id="btn-info-calcolo" class="btn-info-calcolo">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4m0-4h.01"></path></svg>
+          Dettagli Calcolo
+        </button>
+        <h2>Riepilogo Compensi</h2>
+        <div class="summary-item">
+          <span>Ore Totali Lavorate</span>
+          <span id="sum-hours">0 h</span>
+        </div>
+        <div class="summary-item">
+          <span>Paga Base Reale</span>
+          <span id="sum-base">0,00 €</span>
+        </div>
+        <div class="summary-item">
+          <span>Magg. Notte</span>
+          <span id="sum-night">0,00 €</span>
+        </div>
+        <div class="summary-item">
+          <span>Magg. Festiva</span>
+          <span id="sum-festivo">0,00 €</span>
+        </div>
+        <div class="summary-item" id="ferragosto-row" style="display:none;">
+          <span>Bonus Ferragosto</span>
+          <span id="sum-ferragosto">0,00 €</span>
+        </div>
+        <div class="summary-item highlight">
+          <span>Liquidazione</span>
+          <span id="sum-liq">0,00 €</span>
+        </div>
+        <div class="summary-item highlight">
+          <span>TFR Maturo</span>
+          <span id="sum-tfr">0,00 €</span>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <div class="summary-total">
+          <span>Lordo Stimato</span>
+          <span id="sum-total">0,00 €</span>
+        </div>
+        <div class="net-estimate">
+          <span>Netto Esatto</span>
+          <span id="sum-net">0,00 €</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="shift-modal" class="modal">
+    <div class="modal-content">
+      <h3 id="modal-date-title">Seleziona Turno</h3>
+      
+      <div class="hours-input-container">
+        <label for="shift-hours">Ore lavorate:</label>
+        <input type="number" id="shift-hours" value="8" min="0.5" max="24" step="0.5">
+      </div>
+
+      <div class="shift-buttons">
+        <button class="shift-btn btn-mattina" data-shift="M">Mattina (06-14)</button>
+        <button class="shift-btn btn-pomeriggio" data-shift="P">Pomeriggio (14-22)</button>
+        <button class="shift-btn btn-notte" data-shift="N">Notte (22-06)</button>
+        <button class="shift-btn btn-riposo" data-shift="R">Riposo / Rimuovi</button>
+      </div>
+      <button id="close-modal" class="btn-close">Annulla</button>
+    </div>
+  </div>
+
+  <div id="info-modal" class="modal">
+    <div class="modal-content" style="max-width: 480px;">
+      <h3>Come viene calcolato?</h3>
+      <ul class="info-list">
+        <li><strong>Paga Base:</strong> 10,25 € lordi (≈ 9,31 € netti) / ora</li>
+        <li><strong>Liquidazione Mensile (Ferie, 13a, 14a):</strong> +4,02 € lordi (≈ +3,66 € netti) / ora</li>
+        <li><strong>Maggiorazione Notturna (22:00 - 06:00):</strong> +2,18 € lordi (≈ +1,98 € netti) / ora</li>
+        <li><strong>Maggiorazione Festiva (Domeniche e festivi):</strong> Tariffa oraria elevata a 14,72 € lordi (≈ 13,37 € netti) / ora</li>
+        <li><strong>Bonus Ferragosto:</strong> 65,71 € lordi (≈ 59,67 € netti)</li>
+        <li><strong>Trattenute INPS:</strong> -9,19% applicato su tutto l'imponibile lordo</li>
+        <li><strong>TFR (Trattamento Fine Rapporto):</strong> +0,64 € netti accumulati per ogni ora lavorata (erogati a fine contratto)</li>
+      </ul>
+      <button id="close-info-modal" class="btn-close">Chiudi Dettagli</button>
+    </div>
+  </div>
+
+  <script>
+    const rates = {
+      base: 10.25538,
+      nightSuppl: 2.18009,
+      festivoRate: 14.72027,
+      liquidazione: 4.0256,
+      tfr: 0.64576,
+      ferragostoBonus: 65.71,
+      inpsRate: 0.0919
+    };
+
+    let currentDate = new Date(2025, 6, 1); 
+    let selectedDateStr = null;
+    let shifts = JSON.parse(localStorage.getItem('stagionale_shifts_v2')) || {};
+    let activeTool = 'EDIT'; 
+
+    const calendarDays = document.getElementById('calendar-days');
+    const currentMonthDisplay = document.getElementById('current-month-display');
+    const currentMonthTotal = document.getElementById('current-month-total');
+    const modal = document.getElementById('shift-modal');
+    const infoModal = document.getElementById('info-modal');
+    const modalDateTitle = document.getElementById('modal-date-title');
+    const hoursInput = document.getElementById('shift-hours');
+    const quickHoursInput = document.getElementById('quick-hours-input');
+    
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        activeTool = e.target.getAttribute('data-tool');
+      });
+    });
+
+    function isFestivo(year, month, day) {
+      const date = new Date(year, month, day);
+      if (date.getDay() === 0) return true;
+      if (month === 6 && day === 26) return true;
+      if (month === 7 && day === 15) return true;
+      return false;
+    }
+
+    function formatCurrency(num) {
+      return num.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+    }
+
+    function calculateMonthNet(year, month) {
+      let totalGross = 0;
+      let totalTfr = 0;
+      let hasAugust = false;
+
+      for (const [dateStr, shiftData] of Object.entries(shifts)) {
+        if (!shiftData) continue;
+        const [y, m, d] = dateStr.split('-').map(Number);
+        
+        if (y === year && (m - 1) === month) {
+          const hours = parseFloat(shiftData.hours) || 0;
+          const isFest = isFestivo(y, m - 1, d);
+          
+          if (m === 8 && hours > 0) hasAugust = true;
+          
+          totalGross += hours * rates.base;
+          totalGross += hours * rates.liquidazione;
+          totalTfr += hours * rates.tfr;
+
+          if (isFest) {
+            totalGross += hours * (rates.festivoRate - rates.base);
+          }
+          if (shiftData.type === 'N') {
+            totalGross += hours * rates.nightSuppl;
+          }
+        }
+      }
+      
+      if (month === 7 && hasAugust) {
+        totalGross += rates.ferragostoBonus;
+      }
+
+      let net = (totalGross * (1 - rates.inpsRate)) + totalTfr;
+      return net;
+    }
+
+    function renderCalendar() {
+      calendarDays.innerHTML = '';
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      
+      const monthNames = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+      currentMonthDisplay.textContent = `${monthNames[month]} ${year}`;
+
+      const monthNet = calculateMonthNet(year, month);
+      currentMonthTotal.textContent = `Netto mese: ${formatCurrency(monthNet)}`;
+
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      
+      let startingDay = firstDay.getDay() || 7;
+      
+      for (let i = 1; i < startingDay; i++) {
+        const div = document.createElement('div');
+        div.className = 'calendar-day empty';
+        calendarDays.appendChild(div);
+      }
+
+      for (let day = 1; day <= lastDay.getDate(); day++) {
+        const div = document.createElement('div');
+        div.className = 'calendar-day';
+        
+        if (isFestivo(year, month, day)) {
+          div.classList.add('is-festivo');
+        }
+
+        const dateStr = `${year}-${String(month+1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        
+        const numSpan = document.createElement('span');
+        numSpan.className = 'day-number';
+        numSpan.textContent = day;
+        div.appendChild(numSpan);
+
+        const shiftData = shifts[dateStr];
+        if (shiftData) {
+          const shiftSpan = document.createElement('span');
+          shiftSpan.className = `shift-indicator shift-${shiftData.type}`;
+          shiftSpan.innerHTML = `${shiftData.type} &bull; ${shiftData.hours}h`;
+          div.appendChild(shiftSpan);
+        }
+
+        div.addEventListener('click', () => handleDayClick(dateStr, day, monthNames[month]));
+        calendarDays.appendChild(div);
+      }
+      
+      updateSummary();
+    }
+
+    function handleDayClick(dateStr, day, monthName) {
+      if (activeTool === 'EDIT') {
+        openModal(dateStr, day, monthName);
+      } else if (activeTool === 'R') {
+        delete shifts[dateStr];
+        renderCalendar();
+      } else {
+        const h = parseFloat(quickHoursInput.value) || 8;
+        shifts[dateStr] = { type: activeTool, hours: h };
+        renderCalendar();
+      }
+    }
+
+    function updateSummary() {
+      let totalHours = 0;
+      let totalBase = 0;
+      let totalNightSuppl = 0;
+      let totalFestivoSuppl = 0;
+      let totalLiquidazione = 0;
+      let totalTfr = 0;
+      let hasAugust = false;
+
+      for (const [dateStr, shiftData] of Object.entries(shifts)) {
+        if (!shiftData) continue;
+
+        const hours = parseFloat(shiftData.hours) || 0;
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const isFest = isFestivo(y, m - 1, d);
+        
+        if (m === 8 && hours > 0) hasAugust = true;
+
+        totalHours += hours;
+        totalBase += hours * rates.base;
+        totalLiquidazione += hours * rates.liquidazione;
+        totalTfr += hours * rates.tfr;
+
+        if (isFest) {
+          totalFestivoSuppl += hours * (rates.festivoRate - rates.base);
+        }
+
+        if (shiftData.type === 'N') {
+          totalNightSuppl += hours * rates.nightSuppl;
+        }
+      }
+
+      let ferragostoBonus = hasAugust ? rates.ferragostoBonus : 0;
+      let totalGross = totalBase + totalNightSuppl + totalFestivoSuppl + totalLiquidazione + ferragostoBonus;
+      let netGrossPart = totalGross * (1 - rates.inpsRate);
+      let totalNet = netGrossPart + totalTfr;
+
+      document.getElementById('sum-hours').textContent = `${totalHours} h`;
+      document.getElementById('sum-base').textContent = formatCurrency(totalBase);
+      document.getElementById('sum-night').textContent = formatCurrency(totalNightSuppl);
+      document.getElementById('sum-festivo').textContent = formatCurrency(totalFestivoSuppl);
+      document.getElementById('sum-liq').textContent = formatCurrency(totalLiquidazione);
+      document.getElementById('sum-tfr').textContent = formatCurrency(totalTfr);
+      
+      const ferrRow = document.getElementById('ferragosto-row');
+      if (ferragostoBonus > 0) {
+        ferrRow.style.display = 'flex';
+        document.getElementById('sum-ferragosto').textContent = formatCurrency(ferragostoBonus);
+      } else {
+        ferrRow.style.display = 'none';
+      }
+
+      document.getElementById('sum-total').textContent = formatCurrency(totalGross);
+      document.getElementById('sum-net').textContent = formatCurrency(totalNet);
+      
+      localStorage.setItem('stagionale_shifts_v2', JSON.stringify(shifts));
+    }
+
+    function openModal(dateStr, day, monthName) {
+      selectedDateStr = dateStr;
+      modalDateTitle.textContent = `${day} ${monthName}`;
+      
+      const existing = shifts[dateStr];
+      hoursInput.value = existing ? existing.hours : quickHoursInput.value;
+      
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+      selectedDateStr = null;
+    }
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      if (confirm('Sei sicuro di voler cancellare TUTTI i turni inseriti? L\'operazione è irreversibile.')) {
+        shifts = {};
+        localStorage.removeItem('stagionale_shifts_v2');
+        renderCalendar();
+      }
+    });
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(shifts));
+      const downloadAnchorNode = document.createElement('a');
+      downloadAnchorNode.setAttribute("href", dataStr);
+      downloadAnchorNode.setAttribute("download", "stipendio_stagionale_salvataggio.json");
+      document.body.appendChild(downloadAnchorNode);
+      downloadAnchorNode.click();
+      downloadAnchorNode.remove();
+    });
+
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (typeof imported === 'object') {
+            shifts = imported;
+            localStorage.setItem('stagionale_shifts_v2', JSON.stringify(shifts));
+            renderCalendar();
+            alert("Dati caricati con successo!");
+          }
+        } catch (err) {
+          alert("Errore nel caricamento del file!");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = ''; 
+    });
+
+    document.getElementById('prev-month').addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      renderCalendar();
+    });
+
+    document.getElementById('next-month').addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      renderCalendar();
+    });
+
+    document.getElementById('btn-info-calcolo').addEventListener('click', () => {
+      infoModal.classList.add('active');
+    });
+
+    document.getElementById('close-info-modal').addEventListener('click', () => {
+      infoModal.classList.remove('active');
+    });
+
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+
+    document.querySelectorAll('.shift-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const shiftType = e.target.getAttribute('data-shift');
+        const h = parseFloat(hoursInput.value) || 0;
+        
+        if (shiftType && shiftType !== 'R' && h > 0) {
+          shifts[selectedDateStr] = { type: shiftType, hours: h };
+        } else {
+          delete shifts[selectedDateStr];
+        }
+        closeModal();
+        renderCalendar();
+      });
+    });
+
+    renderCalendar();
+
+  </script>
+</body>
+</html>
